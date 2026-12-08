@@ -48,6 +48,11 @@ Reviewing the Network Activity for `sample3.exe` (PID 1021), I observed 2 HTTP r
 To stop `sample3.exe` from resolving its C2 infrastructure, I went to **IOC Management → DNS Rule Manager** and created a rule named **Block Sphinx C2 Domain** under the **Malware** category, setting **Domain Name** to `emudyn.bresonicz.info` and **Action** to **Deny**. Blocking the domain at the DNS level—including all of its subdomains—prevents the attacker from simply updating DNS records to rotate behind new IP addresses whenever an IP is blocked, cutting off `sample3.exe` from reaching its command-and-control server.
 
 ![Blocking sample3.exe C2 domain in DNS Rule Manager](<sample3-dns-deny-rule.png.png>)
+
+### Stage 4: Host Artifacts (`sample4.exe`)
+Looking at `sample4.exe` (PID 3806), I first noticed the attacker rotated their network infrastructure to a new domain (`cranes0ft.iniware.xyz`) and IP (`102.23.20.118`), proving why blocking single domains or IPs wasn't enough. Moving down to **Registry Activity** (3 total events: 1 read, 2 write), I found the key host artifact under **Modification events**: `sample4.exe` performed a `write` operation to `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection`, setting `DisableRealtimeMonitoring` to `1` to turn off Windows Defender's real-time protection (while the `explorer.exe` and `notepad.exe` entries were benign user UI events). Because tampering with this registry value is a clear defense-evasion artifact (`TA0005` / `T1562.001`), building a Sigma rule to detect it was the next move.
+
+![Sample 4 Registry Activity](<sample4-registry-activity.png>)
 ---
 
 ## Key Detection Engineering Takeaways
