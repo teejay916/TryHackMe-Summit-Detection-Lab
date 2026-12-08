@@ -67,6 +67,11 @@ To catch this defense-evasion behavior regardless of what filename, hash, IP, or
 Validating and saving this rule generated a `high`-severity Sigma rule (`Modification of Windows Defender Real-Time Protection`), which immediately detected the registry tampering and forced Sphinx to abandon host-level Defender disabling and escalate to the next tier.
 
 ![Creating Sigma rule for Windows Defender tampering](<sample4-sigma-registry-rule.png>)
+
+### Stage 5: Tools (`sample5.exe`)
+Reviewing `outgoing_connections.log` for the compromised host (`10.10.15.12`), I separated normal irregular traffic (varying timestamps and payload sizes ranging from `805` to `95021` bytes) from a clear automated pattern: starting at `09:00:00` and repeating exactly every 30 minutes (`1800` seconds) through `21:00:00`, the host sent outbound traffic to `51.102.10.19` on port `443` with a fixed size of `97 bytes`. Rather than bulk data exfiltration, a small, uniform payload firing on a strict timer is classic command-and-control (C2) **beaconing**—an implant checking in with its server for tasks over encrypted HTTPS. Because blocking a single IP or port won't stop the tool if the attacker changes infrastructure, building a behavioral network rule targeting the `97`-byte size and `1800`-second interval was the right detection move.
+
+![Sample 5 Outgoing Connections Log](<sample5-outgoing-connections-log.png>)
 ---
 
 ## Key Detection Engineering Takeaways
