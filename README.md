@@ -17,6 +17,14 @@ This write-up documents a purple-team detection exercise modeled after **David J
 | **4. Host Artifacts** | `sample4.exe` | Sysmon rule detecting `DisableRealtimeMonitoring = 1` under Windows Defender Real-Time Protection (`TA0005` — Defense Evasion)[cite: 8, 10, 11] | Abandoned registry tampering; moved to server-side / behavioral tradecraft |
 | **5. Tools** | `sample5.exe` (`outgoing_connections.log`) | Sysmon network rule (`EventID 3`) targeting periodic beaconing (`Size: 97` bytes, `Frequency: 1800` seconds / 30 min, wildcard IP/port) mapped to `TA0011` (Command and Control) | Forced to retool and abandon current implant |
 | **6. TTPs** | `sample6.exe` (`commands.log`) | Sysmon process rule (`cmd.exe` command-line matching reconnaissance/staging such as `%temp%\exfiltr8.log`, `systeminfo`, `ipconfig`, `netstat`, `net`) mapped to `TA0007` (Discovery) | High cost to change ingrained tradecraft; engagement concluded |
+---
+
+## Stage-by-Stage Analysis
+
+### Stage 1: Hash Values (`sample1.exe`)
+I analyzed `sample1.exe` (202.50 KB PE32+ executable on Windows 10 x64 v1803, PID 2492) in the Malware Sandbox. The report flagged it with `Trojan.Metasploit.A`, noted a `METASPLOIT was detected` alert, and identified suspicious activity where the process connects to an unusual port, alongside baseline host reconnaissance checks (machine GUID, LSA protection, computer name, and supported languages). Blocking the file's hash stopped this exact binary quickly, though recompiling or altering the file changes the hash.
+
+![Sample 1 Sandbox Analysis](<Screenshot 2026-12-07 220550.png>)
 
 ---
 
