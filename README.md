@@ -44,6 +44,10 @@ To block `sample2.exe` from reaching its command-and-control server, I opened **
 Reviewing the Network Activity for `sample3.exe` (PID 1021), I observed 2 HTTP requests, 4 TCP/UDP connections, and 2 DNS requests. As before, the outbound HTTPS connection to `services.microsoft.com` (`40.97.128.4:443`) under Microsoft Corporation was normal baseline traffic. However, `sample3.exe` also queried the domain `emudyn.bresonicz.info`, which resolved to `62.123.140.9` (hosted on **Xplorita Cloud Services**) and made `GET` requests to `hxxp[:]//emudyn.bresonicz.info:1337/kzn293la` and `hxxp[:]//emudyn.bresonicz.info/backdoor.exe`—which then spawned `backdoor.exe` (PID 2712) connecting back to `62.123.140.9:80`. Because the adversary switched to a domain to dynamically point to new IP addresses, blocking the domain `emudyn.bresonicz.info` itself was the right next step on the Pyramid of Pain.
 
 ![Sample 3 Network Activity](<sample3-network-activity.png.png>)
+
+To stop `sample3.exe` from resolving its C2 infrastructure, I went to **IOC Management → DNS Rule Manager** and created a rule named **Block Sphinx C2 Domain** under the **Malware** category, setting **Domain Name** to `emudyn.bresonicz.info` and **Action** to **Deny**. Blocking the domain at the DNS level—including all of its subdomains—prevents the attacker from simply updating DNS records to rotate behind new IP addresses whenever an IP is blocked, cutting off `sample3.exe` from reaching its command-and-control server.
+
+![Blocking sample3.exe C2 domain in DNS Rule Manager](<sample3-dns-deny-rule.png.png>)
 ---
 
 ## Key Detection Engineering Takeaways
