@@ -1,2 +1,28 @@
-# TryHackMe-Summit-Detection-Lab
-Purple-team detection engineering write-up climbing David J. Bianco's Pyramid of Pain with Sigma rules and MITRE ATT&amp;CK mapping.
+# TryHackMe: Summit — Purple-Team & Detection Engineering Write-Up
+
+## Overview
+This write-up documents a purple-team detection exercise modeled after **David J. Bianco's Pyramid of Pain** against an adversary persona ("Sphinx") operating in a Windows/SIEM environment[cite: 10]. Starting from static indicators and escalating to behavioral and TTP-based detections, each stage forced the adversary to adapt, retool, and incur higher operational cost.
+
+> **Note:** Lab flag strings are omitted or redacted for clean portfolio presentation.
+
+---
+
+## Pyramid of Pain Progression
+
+| Tier | Artifact / Telemetry | Defensive Action / Detection Logic | Adversary Impact |
+| :--- | :--- | :--- | :--- |
+| **1. Hash Values** | `sample1.exe` | Blocked file hash | Rebuilt binary; escalated to network IOCs |
+| **2. IP Addresses** | `sample2.exe` | Denied outbound traffic to `154.35.10.113`[cite: 1] | Rotated infrastructure; shifted to domains[cite: 4] |
+| **3. Domain Names** | `sample3.exe` | Blocked domain `emudyn.bresonicz.info`[cite: 4] | Shifted away from domain reliance to host actions[cite: 8] |
+| **4. Host Artifacts** | `sample4.exe` | Sysmon rule detecting `DisableRealtimeMonitoring = 1` under Windows Defender Real-Time Protection (`TA0005` — Defense Evasion)[cite: 8, 10, 11] | Abandoned registry tampering; moved to server-side / behavioral tradecraft |
+| **5. Tools** | `sample5.exe` (`outgoing_connections.log`) | Sysmon network rule (`EventID 3`) targeting periodic beaconing (`Size: 97` bytes, `Frequency: 1800` seconds / 30 min, wildcard IP/port) mapped to `TA0011` (Command and Control) | Forced to retool and abandon current implant |
+| **6. TTPs** | `sample6.exe` (`commands.log`) | Sysmon process rule (`cmd.exe` command-line matching reconnaissance/staging such as `%temp%\exfiltr8.log`, `systeminfo`, `ipconfig`, `netstat`, `net`) mapped to `TA0007` (Discovery) | High cost to change ingrained tradecraft; engagement concluded |
+
+---
+
+## Key Detection Engineering Takeaways
+
+1. **Static IOCs are cheap to rotate:** Blocking hashes, single IPs, or single domains stops a specific indicator quickly, but attackers can swap infrastructure or recompile payloads with low friction[cite: 1, 4].
+2. **Behavioral rules resist infrastructure changes:** In `outgoing_connections.log`, matching on consistent payload size (`97` bytes) and regular interval (`1800` seconds) rather than a single IP or port caught the beaconing pattern even when IPs and protocols shifted.
+3. **TTP detections target tradecraft:** In `commands.log`, enumerating system info, network state, drives, and local groups while staging output to `%temp%\exfiltr8.log` reflects repeatable attacker habits (`TA0007` — Discovery) that are far harder to change than a filename or hash.
+4. **MITRE ATT&CK mapping adds SOC context:** Tagging rules with tactics such as `TA0005` (Defense Evasion), `TA0011` (Command and Control), and `TA0007` (Discovery) clarifies *what* behavior occurred and speeds up triage and hunting[cite: 11].
