@@ -26,7 +26,9 @@ I analyzed `sample1.exe` (202.50 KB PE32+ executable on Windows 10 x64 v1803, PI
 
 ![Sample 1 Sandbox Analysis](<Screenshot 2026-12-07 220550.png>)
 
----
+After pulling the file hashes from the Malware Sandbox report, I went to **IOC Management → Manage Hashes** in PicoSecure, selected **MD5**, and submitted `cbda8ae000aa9cbe7c8b982bae006c2a` to the Hash Blocklist. Adding the hash updated the EDR signatures to block `sample1.exe` from executing and triggered the next message from Sphinx.
+
+![Blocking sample1.exe MD5 hash in Manage Hashes](<Screenshot 2026-12-07 220928.png>)
 
 ## Key Detection Engineering Takeaways
 
