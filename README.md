@@ -39,6 +39,11 @@ Reviewing the Network Activity for `sample2.exe` (PID 1927), I saw 1 HTTP reques
 To block `sample2.exe` from reaching its command-and-control server, I opened **IOC Management → Firewall Rule Manager** and created an **Egress** rule with **Source IP** set to `any` (wildcard), **Destination IP** set to `154.35.10.113`, and **Action** set to **Deny**. Saving the rule stopped outbound connections to that IP address and prompted the next message from Sphinx.
 
 ![Blocking sample2.exe C2 IP in Firewall Rule Manager](<sample2-firewall-deny-rule.png.png>)
+
+### Stage 3: Domain Names (`sample3.exe`)
+Reviewing the Network Activity for `sample3.exe` (PID 1021), I observed 2 HTTP requests, 4 TCP/UDP connections, and 2 DNS requests. As before, the outbound HTTPS connection to `services.microsoft.com` (`40.97.128.4:443`) under Microsoft Corporation was normal baseline traffic. However, `sample3.exe` also queried the domain `emudyn.bresonicz.info`, which resolved to `62.123.140.9` (hosted on **Xplorita Cloud Services**) and made `GET` requests to `hxxp[:]//emudyn.bresonicz.info:1337/kzn293la` and `hxxp[:]//emudyn.bresonicz.info/backdoor.exe`—which then spawned `backdoor.exe` (PID 2712) connecting back to `62.123.140.9:80`. Because the adversary switched to a domain to dynamically point to new IP addresses, blocking the domain `emudyn.bresonicz.info` itself was the right next step on the Pyramid of Pain.
+
+![Sample 3 Network Activity](sample3-network-activity.png)
 ---
 
 ## Key Detection Engineering Takeaways
