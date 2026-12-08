@@ -72,6 +72,21 @@ Validating and saving this rule generated a `high`-severity Sigma rule (`Modific
 Reviewing `outgoing_connections.log` for the compromised host (`10.10.15.12`), I separated normal irregular traffic (varying timestamps and payload sizes ranging from `805` to `95021` bytes) from a clear automated pattern: starting at `09:00:00` and repeating exactly every 30 minutes (`1800` seconds) through `21:00:00`, the host sent outbound traffic to `51.102.10.19` on port `443` with a fixed size of `97 bytes`. Rather than bulk data exfiltration, a small, uniform payload firing on a strict timer is classic command-and-control (C2) **beaconing**—an implant checking in with its server for tasks over encrypted HTTPS. Because blocking a single IP or port won't stop the tool if the attacker changes infrastructure, building a behavioral network rule targeting the `97`-byte size and `1800`-second interval was the right detection move.
 
 ![Sample 5 Outgoing Connections Log](<sample5-outgoing-connections-log.png>)
+
+To detect this C2 beaconing pattern regardless of whether the attacker changes IP addresses or ports, I returned to **IOC Management → Sigma Rule Builder** and created a behavioral network rule:
+
+* **Log Source (Step 1):** Selected **Sysmon Event Logs** (`EventID: 3` — Network Connection).
+* **Event Type (Step 2):** Targeted **Network Connections** to inspect outbound traffic patterns.
+* **Rule Conditions (Step 3):**
+  * **Remote IP:** `any` (`'*'`)
+  * **Remote Port:** `any` (`'*'`)
+  * **Size (bytes):** `97`
+  * **Frequency (seconds):** `1800`
+  * **MITRE ATT&CK ID:** `Command and Control (TA0011)`
+
+Validating the rule deployed a `high`-severity Sigma alert (`Alert on Suspicious Beacon Network Connections`) to PicoSecure's SIEM, immediately flagging the periodic check-in and forcing Sphinx to abandon their implant and move to the final stage.
+
+![Creating Sigma rule for C2 beaconing traffic](<sample5-sigma-beacon-rule.png>)
 ---
 
 ## Key Detection Engineering Takeaways
