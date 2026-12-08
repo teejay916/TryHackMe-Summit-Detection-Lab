@@ -53,6 +53,20 @@ To stop `sample3.exe` from resolving its C2 infrastructure, I went to **IOC Mana
 Looking at `sample4.exe` (PID 3806), I first noticed the attacker rotated their network infrastructure to a new domain (`cranes0ft.iniware.xyz`) and IP (`102.23.20.118`), proving why blocking single domains or IPs wasn't enough. Moving down to **Registry Activity** (3 total events: 1 read, 2 write), I found the key host artifact under **Modification events**: `sample4.exe` performed a `write` operation to `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection`, setting `DisableRealtimeMonitoring` to `1` to turn off Windows Defender's real-time protection (while the `explorer.exe` and `notepad.exe` entries were benign user UI events). Because tampering with this registry value is a clear defense-evasion artifact (`TA0005` / `T1562.001`), building a Sigma rule to detect it was the next move.
 
 ![Sample 4 Registry Activity](<sample4-registry-activity.png>)
+
+To catch this defense-evasion behavior regardless of what filename, hash, IP, or domain the attacker uses next, I navigated to **IOC Management → Sigma Rule Builder** and created a custom behavioral detection rule:
+
+* **Log Source (Step 1):** Selected **Sysmon Event Logs** to monitor Windows system-level telemetry.
+* **Event Type (Step 2):** Targeted **Registry Modifications** to alert whenever system settings or security policies are altered.
+* **Rule Conditions (Step 3):**
+  * **Registry Key:** `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection`
+  * **Registry Name:** `DisableRealtimeMonitoring`
+  * **Value:** `1`
+  * **MITRE ATT&CK ID:** `Defense Evasion (TA0005)`
+
+Validating and saving this rule generated a `high`-severity Sigma rule (`Modification of Windows Defender Real-Time Protection`), which immediately detected the registry tampering and forced Sphinx to abandon host-level Defender disabling and escalate to the next tier.
+
+![Creating Sigma rule for Windows Defender tampering](<sample4-sigma-registry-rule.png>)
 ---
 
 ## Key Detection Engineering Takeaways
