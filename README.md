@@ -30,6 +30,11 @@ After pulling the file hashes from the Malware Sandbox report, I went to **IOC M
 
 ![Blocking sample1.exe MD5 hash in Manage Hashes](<Screenshot 2026-12-07 220928.png>)
 
+---
+Stage 2: IP Addresses (sample2.exe)
+Reviewing the Network Activity for sample2.exe (PID 1927), I saw 1 HTTP request and 3 TCP/UDP connections. Two of those connections went to 40.97.128.3:443 and 40.97.128.4:443 under Microsoft Corporation on standard HTTPS port 443, which looked like normal background noise. The standout connection was a GET request to [http://154.35.10.113:4444/uvLk8Yl32](http://154.35.10.113:4444/uvLk8Yl32) on non-standard port 4444, tied to Intrabuzz Hosting Limited rather than a known expected service—making 154.35.10.113 the clear malicious IP indicator to block.
+---
+
 ## Key Detection Engineering Takeaways
 
 1. **Static IOCs are cheap to rotate:** Blocking hashes, single IPs, or single domains stops a specific indicator quickly, but attackers can swap infrastructure or recompile payloads with low friction[cite: 1, 4].
