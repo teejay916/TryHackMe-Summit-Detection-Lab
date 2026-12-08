@@ -12,9 +12,9 @@ This write-up documents a purple-team detection exercise modeled after **David J
 | Tier | Artifact / Telemetry | Defensive Action / Detection Logic | Adversary Impact |
 | :--- | :--- | :--- | :--- |
 | **1. Hash Values** | `sample1.exe` | Blocked file hash | Rebuilt binary; escalated to network IOCs |
-| **2. IP Addresses** | `sample2.exe` | Denied outbound traffic to `154.35.10.113`[cite: 1] | Rotated infrastructure; shifted to domains[cite: 4] |
-| **3. Domain Names** | `sample3.exe` | Blocked domain `emudyn.bresonicz.info`[cite: 4] | Shifted away from domain reliance to host actions[cite: 8] |
-| **4. Host Artifacts** | `sample4.exe` | Sysmon rule detecting `DisableRealtimeMonitoring = 1` under Windows Defender Real-Time Protection (`TA0005` — Defense Evasion)[cite: 8, 10, 11] | Abandoned registry tampering; moved to server-side / behavioral tradecraft |
+| **2. IP Addresses** | `sample2.exe` | Denied outbound traffic to `154.35.10.113`[cite: 1] | Rotated infrastructure; shifted to domains |
+| **3. Domain Names** | `sample3.exe` | Blocked domain `emudyn.bresonicz.info`[cite: 4] | Shifted away from domain reliance to host actions |
+| **4. Host Artifacts** | `sample4.exe` | Sysmon rule detecting `DisableRealtimeMonitoring = 1` under Windows Defender Real-Time Protection (`TA0005` — Defense Evasion) | Abandoned registry tampering; moved to server-side / behavioral tradecraft |
 | **5. Tools** | `sample5.exe` (`outgoing_connections.log`) | Sysmon network rule (`EventID 3`) targeting periodic beaconing (`Size: 97` bytes, `Frequency: 1800` seconds / 30 min, wildcard IP/port) mapped to `TA0011` (Command and Control) | Forced to retool and abandon current implant |
 | **6. TTPs** | `sample6.exe` (`commands.log`) | Sysmon process rule (`cmd.exe` command-line matching reconnaissance/staging such as `%temp%\exfiltr8.log`, `systeminfo`, `ipconfig`, `netstat`, `net`) mapped to `TA0007` (Discovery) | High cost to change ingrained tradecraft; engagement concluded |
 ---
@@ -31,8 +31,14 @@ After pulling the file hashes from the Malware Sandbox report, I went to **IOC M
 ![Blocking sample1.exe MD5 hash in Manage Hashes](<Screenshot 2026-12-07 220928.png>)
 
 ---
-Stage 2: IP Addresses (sample2.exe)
-Reviewing the Network Activity for sample2.exe (PID 1927), I saw 1 HTTP request and 3 TCP/UDP connections. Two of those connections went to 40.97.128.3:443 and 40.97.128.4:443 under Microsoft Corporation on standard HTTPS port 443, which looked like normal background noise. The standout connection was a GET request to [http://154.35.10.113:4444/uvLk8Yl32](http://154.35.10.113:4444/uvLk8Yl32) on non-standard port 4444, tied to Intrabuzz Hosting Limited rather than a known expected service—making 154.35.10.113 the clear malicious IP indicator to block.
+### Stage 2: IP Addresses (`sample2.exe`)
+Reviewing the Network Activity for `sample2.exe` (PID 1927), I saw 1 HTTP request and 3 TCP/UDP connections. Two of those connections went to `40.97.128.3:443` and `40.97.128.4:443` under Microsoft Corporation on standard HTTPS port 443, which looked like normal background noise. The standout connection was a `GET` request to `hxxp[:]//154.35.10.113:4444/uvLk8Yl32` on non-standard port `4444`, tied to **Intrabuzz Hosting Limited** rather than a known expected service—making `154.35.10.113` the clear malicious IP indicator to block.
+
+![Sample 2 Network Activity](<sample2-network-activity.png (2).png>)
+
+To block `sample2.exe` from reaching its command-and-control server, I opened **IOC Management → Firewall Rule Manager** and created an **Egress** rule with **Source IP** set to `any` (wildcard), **Destination IP** set to `154.35.10.113`, and **Action** set to **Deny**. Saving the rule stopped outbound connections to that IP address and prompted the next message from Sphinx.
+
+![Blocking sample2.exe C2 IP in Firewall Rule Manager](<sample2-firewall-deny-rule.png.png>)
 ---
 
 ## Key Detection Engineering Takeaways
