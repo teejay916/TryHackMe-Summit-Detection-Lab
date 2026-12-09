@@ -117,7 +117,7 @@ Deploying this rule (`Alert on Potential Exfiltration through Process Creation`)
 
 ## Key Detection Engineering Takeaways
 
-1. **Static IOCs are cheap to rotate:** Blocking hashes, single IPs, or single domains stops a specific indicator quickly, but attackers can swap infrastructure or recompile payloads with low friction[cite: 1, 4].
+1. **Static IOCs are cheap to rotate:** Blocking hashes, single IPs, or single domains stops a specific indicator quickly, but attackers can swap infrastructure or recompile payloads with low friction.
 2. **Behavioral rules resist infrastructure changes:** In `outgoing_connections.log`, matching on consistent payload size (`97` bytes) and regular interval (`1800` seconds) rather than a single IP or port caught the beaconing pattern even when IPs and protocols shifted.
 3. **TTP detections target tradecraft:** In `commands.log`, enumerating system info, network state, drives, and local groups while staging output to `%temp%\exfiltr8.log` reflects repeatable attacker habits (`TA0007` — Discovery) that are far harder to change than a filename or hash.
-4. **MITRE ATT&CK mapping adds SOC context:** Tagging rules with tactics such as `TA0005` (Defense Evasion), `TA0011` (Command and Control), and `TA0007` (Discovery) clarifies *what* behavior occurred and speeds up triage and hunting[cite: 11].
+4. **MITRE ATT&CK mapping adds SOC context:** Tagging rules with tactics such as `TA0005` (Defense Evasion), `TA0011` (Command and Control), and `TA0007` (Discovery) clarifies *what* behavior occurred and speeds up triage and hunting.
