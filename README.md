@@ -1,7 +1,7 @@
 # TryHackMe: Summit — Purple-Team & Detection Engineering Write-Up
 
 ## Overview
-This write-up documents a purple-team detection exercise modeled after **David J. Bianco's Pyramid of Pain** against an adversary persona ("Sphinx") operating in a Windows/SIEM environment[cite: 10]. Starting from static indicators and escalating to behavioral and TTP-based detections, each stage forced the adversary to adapt, retool, and incur higher operational cost.
+This write-up documents a purple-team detection exercise modeled after **David J. Bianco's Pyramid of Pain** against an adversary persona ("Sphinx") operating in a Windows/SIEM environment. Starting from static indicators and escalating to behavioral and TTP-based detections, each stage forced the adversary to adapt, retool, and incur higher operational cost.
 
 > **Note:** Lab flag strings are omitted or redacted for clean portfolio presentation.
 
@@ -12,8 +12,8 @@ This write-up documents a purple-team detection exercise modeled after **David J
 | Tier | Artifact / Telemetry | Defensive Action / Detection Logic | Adversary Impact |
 | :--- | :--- | :--- | :--- |
 | **1. Hash Values** | `sample1.exe` | Blocked file hash | Rebuilt binary; escalated to network IOCs |
-| **2. IP Addresses** | `sample2.exe` | Denied outbound traffic to `154.35.10.113`[cite: 1] | Rotated infrastructure; shifted to domains |
-| **3. Domain Names** | `sample3.exe` | Blocked domain `emudyn.bresonicz.info`[cite: 4] | Shifted away from domain reliance to host actions |
+| **2. IP Addresses** | `sample2.exe` | Denied outbound traffic to `154.35.10.113` | Rotated infrastructure; shifted to domains |
+| **3. Domain Names** | `sample3.exe` | Blocked domain `emudyn.bresonicz.info` | Shifted away from domain reliance to host actions |
 | **4. Host Artifacts** | `sample4.exe` | Sysmon rule detecting `DisableRealtimeMonitoring = 1` under Windows Defender Real-Time Protection (`TA0005` — Defense Evasion) | Abandoned registry tampering; moved to server-side / behavioral tradecraft |
 | **5. Tools** | `sample5.exe` (`outgoing_connections.log`) | Sysmon network rule (`EventID 3`) targeting periodic beaconing (`Size: 97` bytes, `Frequency: 1800` seconds / 30 min, wildcard IP/port) mapped to `TA0011` (Command and Control) | Forced to retool and abandon current implant |
 | **6. TTPs** | `sample6.exe` (`commands.log`) | Sysmon process rule (`cmd.exe` command-line matching reconnaissance/staging such as `%temp%\exfiltr8.log`, `systeminfo`, `ipconfig`, `netstat`, `net`) mapped to `TA0007` (Discovery) | High cost to change ingrained tradecraft; engagement concluded |
