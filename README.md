@@ -87,6 +87,18 @@ To detect this C2 beaconing pattern regardless of whether the attacker changes I
 Validating the rule deployed a `high`-severity Sigma alert (`Alert on Suspicious Beacon Network Connections`) to PicoSecure's SIEM, immediately flagging the periodic check-in and forcing Sphinx to abandon their implant and move to the final stage.
 
 ![Creating Sigma rule for C2 beaconing traffic](<sample5-sigma-beacon-rule.png>)
+
+### Stage 6: TTPs (`sample6.exe`)
+Examining the `commands.log` attachment for `sample6.exe`, I found a sequence of built-in Windows discovery commands whose outputs are all appended (`>>`) to `%temp%\exfiltr8.log` for staging:
+
+* **Directory & File Discovery:** `dir c:\`, `dir "c:\Documents and Settings"`, `dir "c:\Program Files\"`, and `dir d:\` to map drives, user directories, and installed software.
+* **Privilege & User Discovery:** `net localgroup administrator` to check local administrative accounts.
+* **System Information Discovery:** `ver` and `systeminfo` to gather OS version, build, and host configuration details.
+* **Network & Service Discovery:** `ipconfig /all`, `netstat -ano`, and `net start` to enumerate network interfaces/DNS/IPs, active connections and owning PIDs, and running services.
+
+Because attackers rely on these same living-off-the-land reconnaissance behaviors and staging paths (`%temp%\exfiltr8.log`) even when they change scripts or tooling, writing a behavioral Sigma rule targeting these command-line patterns (`Discovery` — `TA0007`) is the highest-value detection at the top of the Pyramid of Pain.
+
+![Sample 6 Commands Log](<sample6-commands-log.png>)
 ---
 
 ## Key Detection Engineering Takeaways
