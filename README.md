@@ -99,6 +99,20 @@ Examining the `commands.log` attachment for `sample6.exe`, I found a sequence of
 Because attackers rely on these same living-off-the-land reconnaissance behaviors and staging paths (`%temp%\exfiltr8.log`) even when they change scripts or tooling, writing a behavioral Sigma rule targeting these command-line patterns (`Discovery` — `TA0007`) is the highest-value detection at the top of the Pyramid of Pain.
 
 ![Sample 6 Commands Log](<sample6-commands-log.png>)
+
+To catch this reconnaissance and staging behavior regardless of which specific discovery commands the attacker swaps in, I returned to **IOC Management → Sigma Rule Builder** and created a process-creation rule:
+
+* **Log Source (Step 1):** Selected **Sysmon Event Logs** (`EventID: 1` — Process Creation).
+* **Event Type (Step 2):** Targeted **Process Creation** to inspect spawned command interpreters and their arguments.
+* **Rule Conditions (Step 3):**
+  * **Target Processes (`Image`):** `*\cmd.exe` and `*\powershell.exe`
+  * **Command Line (`CommandLine`):** `*>> %temp%\exfiltr8.log*`
+  * **MITRE ATT&CK Tactics:** `Discovery (TA0007)`, `Collection (TA0009)`, and `Exfiltration (TA0010)`
+
+Deploying this rule (`Alert on Potential Exfiltration through Process Creation`) caught `sample6.exe` staging its reconnaissance output into `%temp%\exfiltr8.log`, neutralizing Sphinx's final TTPs and completing the Pyramid of Pain challenge.
+
+![Creating Sigma rule for reconnaissance command-line staging](<sample6-sigma-process-rule.png>)
+
 ---
 
 ## Key Detection Engineering Takeaways
